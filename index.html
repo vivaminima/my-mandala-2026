@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>올해의 내 만다라</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f7f1e6;--paper:#fbf7ee;--ink:#4a4339;--soft:#8a7f70;--line:#e3d9c6;--acc:#b9805a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--cream);color:var(--ink);font-family:'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+body{display:flex;justify-content:center;min-height:100dvh}
+#app{width:100%;max-width:480px;min-height:100dvh;display:flex;flex-direction:column;padding:10px 18px 16px;position:relative}
+h1,h2,.jua{font-family:'Jua','Gowun Dodum','Malgun Gothic',sans-serif;font-weight:400}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+/* intro */
+#intro{align-items:center;justify-content:center;text-align:center;gap:18px;padding:10px 0}
+#intro h1{font-size:34px;letter-spacing:.5px;color:#3f4a3f}
+#intro p{font-size:16px;line-height:1.6;color:var(--soft);max-width:300px}
+#introArt{width:min(300px,76vw);aspect-ratio:1}
+.btn{font-family:'Jua','Gowun Dodum',sans-serif;font-size:19px;border:0;border-radius:999px;padding:13px 38px;background:#5d7f63;color:#fff;cursor:pointer;box-shadow:0 3px 0 #46634b}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #46634b}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1.5px solid var(--line);font-size:16px;padding:10px 24px}
+/* quiz */
+.top{display:flex;align-items:center;gap:10px;height:30px}
+.back{border:0;background:none;font:inherit;font-size:14px;color:var(--soft);cursor:pointer;min-width:44px;text-align:left;padding:4px 0}
+.back[hidden]{visibility:hidden;display:block}
+.bar{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#9bb09a;border-radius:5px;transition:width .5s}
+.cnt{font-size:13px;color:var(--soft);min-width:40px;text-align:right}
+.stage{display:flex;justify-content:center;align-items:center;margin:4px 0}
+.stage .art{width:min(100%,calc(100dvh - 330px));aspect-ratio:1}
+.art svg{width:100%;height:100%;display:block;overflow:visible}
+.layer{transform-origin:205px 205px}
+.layer.grow{animation:grow .5s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes grow{from{opacity:0;transform:scale(.4) rotate(-18deg)}to{opacity:1;transform:none}}
+.spin{animation:spin 2.6s cubic-bezier(.15,.7,.2,1) both}
+@keyframes spin{from{opacity:0;transform:rotate(-200deg) scale(.55)}to{opacity:1;transform:none}}
+.prob{font-size:13.5px;color:#7a6f5f;margin-top:-6px}
+#card{flex:1;display:flex;flex-direction:column;transition:opacity .22s,transform .22s}
+#card.out{opacity:0;transform:translateY(8px)}
+#qno{font-size:13px;color:var(--soft);text-align:center;margin-top:2px}
+#q{font-size:24px;text-align:center;margin:2px 0 12px;color:#3f4a3f;line-height:1.35}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;grid-auto-rows:minmax(52px,1fr);max-height:340px}
+#opts button{font-family:'Gowun Dodum',sans-serif;font-size:19px;padding:10px 8px;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+#opts button:active{transform:scale(.97)}
+#opts button.sel{background:#e4ecdf;border-color:#7d9a82}
+#opts button.span{grid-column:span 2}
+/* result */
+#result{align-items:center;text-align:center;gap:14px;padding-top:6px}
+#result .stage .art{width:min(90vw,400px)}
+#rname{text-wrap:balance;word-break:keep-all;font-size:25px;line-height:1.35;color:#3f4a3f;padding:0 6px}
+#rsub{font-size:15px;color:var(--soft);margin-top:-6px}
+#rlist{list-style:none;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:6px 14px}
+#rlist li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px;line-height:1.45}
+#rlist li:last-child{border:0}
+#rlist b{font-family:'Jua','Gowun Dodum',sans-serif;font-weight:400;color:var(--soft);min-width:22px}
+#rlist span.k{color:var(--soft);display:block;font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.shop{font-size:15px;color:#46634b;text-decoration:none;border-bottom:1.5px solid #9bb09a;padding-bottom:2px;line-height:1.5}
+.fine{font-size:12.5px;color:var(--soft);margin-top:6px;padding-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="intro" class="screen on">
+    <div id="introArt" class="art"></div>
+    <h1>올해의 내 만다라</h1>
+    <p>질문 12개에 답을 고르면<br>2026년의 내가 한 장의 그림이 돼요</p>
+    <button class="btn" id="start">시작하기</button>
+    <div class="fine">재미로 보는 나만의 그림이에요</div>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="top"><button class="back" id="back" hidden>← 이전</button><div class="bar"><i id="barfill"></i></div><div class="cnt" id="cnt">1/12</div></div>
+    <div class="stage"><div class="art" id="art"></div></div>
+    <div id="card">
+      <div id="qno"></div>
+      <h2 id="q"></h2>
+      <div id="opts"></div>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="stage"><div class="art" id="resArt"></div></div>
+    <h2 id="rname"></h2>
+    <div id="rsub"></div>
+    <div class="prob" id="prob"></div>
+    <ul id="rlist"></ul>
+    <div class="row"><button class="btn" id="save">그림 저장</button><button class="btn" id="share" style="background:#b9805a;box-shadow:0 3px 0 #94643f">친구에게 보내기</button><button class="btn ghost" id="again">다시 하기</button></div>
+    <a class="shop" id="shop" href="https://www.groble.im/products/6dN2Wn" target="_blank" rel="noopener">2027 계획도 만다라트 플래너로 이어 가기 →</a>
+    <div class="fine">재미로 보는 나만의 그림이에요</div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var CX=205;
+/* ---------- 팔레트 5종 (1번 답) : [중심, 1, 2, 3, 포인트] ---------- */
+/* ===== Grace 그림 끼우는 자리 (파일 없어도 아래 기본 그림으로 돈다) =====
+   grace\palette.json 내용(팔레트 5종, 각 [중심,색1,색2,색3,포인트] hex 5개)을 GRACE_PALETTES 에 붙여 넣기.
+   grace\svg\*.svg 조각은 GRACE_PIECES 에 '이름': '<svg 안쪽 도형 문자열>' 로 붙여 넣기.
+   조각은 위(12시) 방향 한 개분, 원점(0,0) 기준 좌표. 이름: ring1_0~3 / ring2_0~4 / ring3_0~4 / edge_0~3 / outer (바깥 꽃잎) */
+/*GRACE_BEGIN*/
+var GRACE_PALETTES=[["#2f4560", "#5c7a9a", "#8fa8c1", "#c3d1de", "#e1e8ee"], ["#7a4a3a", "#c9805f", "#e0a98a", "#f0cdb4", "#f8e5d6"], ["#3c5a47", "#6f9078", "#9db8a0", "#c7d8c1", "#e3ebdb"], ["#4f4268", "#7e6f9d", "#a99dc4", "#cfc6df", "#e8e3ef"], ["#4b4f55", "#7b8086", "#a3a7aa", "#cbcdcc", "#e6e6e3"]];
+var GRACE_PIECES={"center_1": "<path class=\"k fa\" d=\"M0,-19 C11.5,-23.32 6.53,-36.47 0,-43 C-6.53,-36.47 -11.5,-23.32 0,-19 Z\"/><path class=\"k fb\" d=\"M0,-22 C7.2,-24.7 4.09,-32.92 0,-37 C-4.09,-32.92 -7.2,-24.7 0,-22 Z\"/><path class=\"k fc\" d=\"M0,-25 C3.2,-26.26 2.03,-30.43 0,-32 C-2.03,-30.43 -3.2,-26.26 0,-25 Z\"/><path class=\"k t\" d=\"M0,-22 L0,-40\"/><circle class=\"k fd\" cx=\"0\" cy=\"-12\" r=\"2.6\"/><circle class=\"k fa\" cx=\"0\" cy=\"-12\" r=\"0.8\"/>", "center_2": "<path class=\"k fa\" d=\"M0,-19 C12.2,-23.32 11.59,-43 0,-43 C-11.59,-43 -12.2,-23.32 0,-19 Z\"/><path class=\"k fc\" d=\"M0,-23 C8.2,-26.06 7.79,-40 0,-40 C-7.79,-40 -8.2,-26.06 0,-23 Z\"/><path class=\"k fb\" d=\"M0,-26 C4.6,-27.98 4.37,-37 0,-37 C-4.37,-37 -4.6,-27.98 0,-26 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-31.5\" r=\"2.8\"/><circle class=\"k fa\" cx=\"0\" cy=\"-31.5\" r=\"0.9\"/><circle class=\"k fd\" cx=\"0\" cy=\"-12\" r=\"2.8\"/><circle class=\"k fa\" cx=\"0\" cy=\"-12\" r=\"0.9\"/><path class=\"k t\" d=\"M0,-17 L0,-26\"/>", "center_3": "<path class=\"k fa\" d=\"M-1,-12C12,-16 13,-34 3,-42C-2,-46 -8,-41 -4,-37C2,-32 3,-24 -1,-12Z\"/><path class=\"k fc\" d=\"M0.76,-20.36C8.04,-22.6 8.6,-32.68 3,-37.16C0.2,-39.4 -3.16,-36.6 -0.92,-34.36C2.44,-31.56 3,-27.08 0.76,-20.36Z\"/><path class=\"k fb\" d=\"M2.04,-26.44C5.16,-27.4 5.4,-31.72 3,-33.64C1.8,-34.6 0.36,-33.4 1.32,-32.44C2.76,-31.24 3,-29.32 2.04,-26.44Z\"/><circle class=\"k fd\" cx=\"-6.5\" cy=\"-23\" r=\"1.3\"/><circle class=\"k fd\" cx=\"-6.5\" cy=\"-31\" r=\"1.3\"/><circle class=\"k fd\" cx=\"-3.5\" cy=\"-15\" r=\"1.3\"/>", "center_4": "<path class=\"k fa\" d=\"M0,-12 C-10,-17.58 -5,-33.08 0,-43 Z\"/><path class=\"k fb\" d=\"M0,-12 C10,-17.58 5,-33.08 0,-43 Z\"/><path class=\"k t\" d=\"M0,-20 L-5.2,-28\"/><path class=\"k t\" d=\"M0,-20 L5.2,-28\"/><path class=\"k t\" d=\"M0,-26 L-5.2,-34\"/><path class=\"k t\" d=\"M0,-26 L5.2,-34\"/><path class=\"k t\" d=\"M0,-32 L-5.2,-40\"/><path class=\"k t\" d=\"M0,-32 L5.2,-40\"/><path class=\"k t\" d=\"M0,-14 L0,-40\"/><circle class=\"k fd\" cx=\"0\" cy=\"-9\" r=\"1.8\"/>", "center_5": "<path class=\"k fa\" d=\"M0,-13C-9.5,-17 -10.5,-30 -5,-38C-6,-29 -4.5,-21 0,-13Z\"/><path class=\"k fa\" d=\"M0,-13C9.5,-17 10.5,-30 5,-38C6,-29 4.5,-21 0,-13Z\"/><path class=\"k fb\" d=\"M0,-20 C5.6,-24.14 2.8,-35.64 0,-43 C-2.8,-35.64 -5.6,-24.14 0,-20 Z\"/><path class=\"k t\" d=\"M0,-24 L0,-38\"/><circle class=\"k fd\" cx=\"0\" cy=\"-10\" r=\"2.2\"/>", "edge_1": "<g transform=\"rotate(-18.75)\"><path class=\"k fa\" d=\"M-6.5,-178 C-4,-183 -1,-186 0,-193.5 C1,-186 4,-183 6.5,-178 Z\"/><path class=\"k fc\" d=\"M-2.8,-179 C-1.6,-183 -.4,-185 0,-188.5 C.4,-185 1.6,-183 2.8,-179 Z\"/></g><g transform=\"rotate(-11.25)\"><path class=\"k fa\" d=\"M-6.5,-178 C-4,-183 -1,-186 0,-193.5 C1,-186 4,-183 6.5,-178 Z\"/><path class=\"k fc\" d=\"M-2.8,-179 C-1.6,-183 -.4,-185 0,-188.5 C.4,-185 1.6,-183 2.8,-179 Z\"/></g><g transform=\"rotate(-3.75)\"><path class=\"k fa\" d=\"M-6.5,-178 C-4,-183 -1,-186 0,-193.5 C1,-186 4,-183 6.5,-178 Z\"/><path class=\"k fc\" d=\"M-2.8,-179 C-1.6,-183 -.4,-185 0,-188.5 C.4,-185 1.6,-183 2.8,-179 Z\"/></g><g transform=\"rotate(3.75)\"><path class=\"k fa\" d=\"M-6.5,-178 C-4,-183 -1,-186 0,-193.5 C1,-186 4,-183 6.5,-178 Z\"/><path class=\"k fc\" d=\"M-2.8,-179 C-1.6,-183 -.4,-185 0,-188.5 C.4,-185 1.6,-183 2.8,-179 Z\"/></g><g transform=\"rotate(11.25)\"><path class=\"k fa\" d=\"M-6.5,-178 C-4,-183 -1,-186 0,-193.5 C1,-186 4,-183 6.5,-178 Z\"/><path class=\"k fc\" d=\"M-2.8,-179 C-1.6,-183 -.4,-185 0,-188.5 C.4,-185 1.6,-183 2.8,-179 Z\"/></g><g transform=\"rotate(18.75)\"><path class=\"k fa\" d=\"M-6.5,-178 C-4,-183 -1,-186 0,-193.5 C1,-186 4,-183 6.5,-178 Z\"/><path class=\"k fc\" d=\"M-2.8,-179 C-1.6,-183 -.4,-185 0,-188.5 C.4,-185 1.6,-183 2.8,-179 Z\"/></g><g transform=\"rotate(-7.5)\"><circle class=\"k fd\" cx=\"0\" cy=\"-181\" r=\"1.1\"/></g><g transform=\"rotate(0)\"><circle class=\"k fd\" cx=\"0\" cy=\"-181\" r=\"1.1\"/></g><g transform=\"rotate(7.5)\"><circle class=\"k fd\" cx=\"0\" cy=\"-181\" r=\"1.1\"/></g><g transform=\"rotate(-15)\"><circle class=\"k fd\" cx=\"0\" cy=\"-181\" r=\"1.1\"/></g><g transform=\"rotate(15)\"><circle class=\"k fd\" cx=\"0\" cy=\"-181\" r=\"1.1\"/></g>", "edge_2": "<g transform=\"rotate(-18.75)\"><path class=\"k fa\" d=\"M-10.5,-178 Q-10.5,-193 0,-193 Q10.5,-193 10.5,-178 Z\"/><path class=\"k fc\" d=\"M-6.4,-178 Q-6.4,-188 0,-188 Q6.4,-188 6.4,-178 Z\"/><path class=\"k fb\" d=\"M-2.6,-178 Q-2.6,-183 0,-183 Q2.6,-183 2.6,-178 Z\"/></g><g transform=\"rotate(-11.25)\"><path class=\"k fa\" d=\"M-10.5,-178 Q-10.5,-193 0,-193 Q10.5,-193 10.5,-178 Z\"/><path class=\"k fc\" d=\"M-6.4,-178 Q-6.4,-188 0,-188 Q6.4,-188 6.4,-178 Z\"/><path class=\"k fb\" d=\"M-2.6,-178 Q-2.6,-183 0,-183 Q2.6,-183 2.6,-178 Z\"/></g><g transform=\"rotate(-3.75)\"><path class=\"k fa\" d=\"M-10.5,-178 Q-10.5,-193 0,-193 Q10.5,-193 10.5,-178 Z\"/><path class=\"k fc\" d=\"M-6.4,-178 Q-6.4,-188 0,-188 Q6.4,-188 6.4,-178 Z\"/><path class=\"k fb\" d=\"M-2.6,-178 Q-2.6,-183 0,-183 Q2.6,-183 2.6,-178 Z\"/></g><g transform=\"rotate(3.75)\"><path class=\"k fa\" d=\"M-10.5,-178 Q-10.5,-193 0,-193 Q10.5,-193 10.5,-178 Z\"/><path class=\"k fc\" d=\"M-6.4,-178 Q-6.4,-188 0,-188 Q6.4,-188 6.4,-178 Z\"/><path class=\"k fb\" d=\"M-2.6,-178 Q-2.6,-183 0,-183 Q2.6,-183 2.6,-178 Z\"/></g><g transform=\"rotate(11.25)\"><path class=\"k fa\" d=\"M-10.5,-178 Q-10.5,-193 0,-193 Q10.5,-193 10.5,-178 Z\"/><path class=\"k fc\" d=\"M-6.4,-178 Q-6.4,-188 0,-188 Q6.4,-188 6.4,-178 Z\"/><path class=\"k fb\" d=\"M-2.6,-178 Q-2.6,-183 0,-183 Q2.6,-183 2.6,-178 Z\"/></g><g transform=\"rotate(18.75)\"><path class=\"k fa\" d=\"M-10.5,-178 Q-10.5,-193 0,-193 Q10.5,-193 10.5,-178 Z\"/><path class=\"k fc\" d=\"M-6.4,-178 Q-6.4,-188 0,-188 Q6.4,-188 6.4,-178 Z\"/><path class=\"k fb\" d=\"M-2.6,-178 Q-2.6,-183 0,-183 Q2.6,-183 2.6,-178 Z\"/></g>", "edge_3": "<g transform=\"rotate(-20.62)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(-16.88)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(-13.12)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(-9.38)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(-5.62)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(-1.88)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(1.88)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(5.62)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(9.38)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(13.12)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(16.88)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(20.62)\"><path class=\"k\" d=\"M0,-178.5 L0,-187\"/><path class=\"k w\" d=\"M0,-189.5 L0,-193\"/></g><g transform=\"rotate(-18.75)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(-15)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(-11.25)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(-7.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(-3.75)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(0)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(3.75)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(7.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(11.25)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(15)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g><g transform=\"rotate(18.75)\"><circle class=\"k fb\" cx=\"0\" cy=\"-183\" r=\"0.9\"/></g>", "edge_4": "<g transform=\"rotate(-18.75)\"><circle class=\"k fa\" cx=\"0\" cy=\"-185\" r=\"4.6\"/><circle class=\"k fc\" cx=\"0\" cy=\"-185\" r=\"2.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-185\" r=\"0.9\"/></g><g transform=\"rotate(-11.25)\"><circle class=\"k fa\" cx=\"0\" cy=\"-185\" r=\"4.6\"/><circle class=\"k fc\" cx=\"0\" cy=\"-185\" r=\"2.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-185\" r=\"0.9\"/></g><g transform=\"rotate(-3.75)\"><circle class=\"k fa\" cx=\"0\" cy=\"-185\" r=\"4.6\"/><circle class=\"k fc\" cx=\"0\" cy=\"-185\" r=\"2.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-185\" r=\"0.9\"/></g><g transform=\"rotate(3.75)\"><circle class=\"k fa\" cx=\"0\" cy=\"-185\" r=\"4.6\"/><circle class=\"k fc\" cx=\"0\" cy=\"-185\" r=\"2.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-185\" r=\"0.9\"/></g><g transform=\"rotate(11.25)\"><circle class=\"k fa\" cx=\"0\" cy=\"-185\" r=\"4.6\"/><circle class=\"k fc\" cx=\"0\" cy=\"-185\" r=\"2.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-185\" r=\"0.9\"/></g><g transform=\"rotate(18.75)\"><circle class=\"k fa\" cx=\"0\" cy=\"-185\" r=\"4.6\"/><circle class=\"k fc\" cx=\"0\" cy=\"-185\" r=\"2.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-185\" r=\"0.9\"/></g><g transform=\"rotate(-15)\"><circle class=\"k fb\" cx=\"0\" cy=\"-185\" r=\"1.5\"/></g><g transform=\"rotate(-7.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-185\" r=\"1.5\"/></g><g transform=\"rotate(0)\"><circle class=\"k fb\" cx=\"0\" cy=\"-185\" r=\"1.5\"/></g><g transform=\"rotate(7.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-185\" r=\"1.5\"/></g><g transform=\"rotate(15)\"><circle class=\"k fb\" cx=\"0\" cy=\"-185\" r=\"1.5\"/></g>", "outer_1": "<g transform=\"rotate(-16.5)\"><path class=\"k fb\" d=\"M0,-134 C9,-139.4 4.5,-154.4 0,-164 C-4.5,-154.4 -9,-139.4 0,-134 Z\"/><path class=\"k t\" d=\"M0,-138 L0,-159\"/></g><g transform=\"rotate(16.5)\"><path class=\"k fb\" d=\"M0,-134 C9,-139.4 4.5,-154.4 0,-164 C-4.5,-154.4 -9,-139.4 0,-134 Z\"/><path class=\"k t\" d=\"M0,-138 L0,-159\"/></g><g transform=\"rotate(-8.5)\"><path class=\"k fc\" d=\"M0,-134 C4.2,-136.88 2.1,-144.88 0,-150 C-2.1,-144.88 -4.2,-136.88 0,-134 Z\"/><path class=\"k t\" d=\"M0,-138 L0,-145\"/></g><g transform=\"rotate(8.5)\"><path class=\"k fc\" d=\"M0,-134 C4.2,-136.88 2.1,-144.88 0,-150 C-2.1,-144.88 -4.2,-136.88 0,-134 Z\"/><path class=\"k t\" d=\"M0,-138 L0,-145\"/></g><path class=\"k fa\" d=\"M0,-133 C23,-140.38 13.57,-163.5 0,-174 C-13.57,-163.5 -23,-140.38 0,-133 Z\"/><path class=\"k fc\" d=\"M0,-138 C15.6,-143.4 8.85,-159.84 0,-168 C-8.85,-159.84 -15.6,-143.4 0,-138 Z\"/><path class=\"k fb\" d=\"M0,-143 C8.4,-146.24 4.96,-156.39 0,-161 C-4.96,-156.39 -8.4,-146.24 0,-143 Z\"/><path class=\"k t\" d=\"M0,-147 L0,-158\"/><circle class=\"k fd\" cx=\"0\" cy=\"-171\" r=\"1.7\"/><circle class=\"k fd\" cx=\"0\" cy=\"-135.5\" r=\"2.4\"/><circle class=\"k fd\" cx=\"-35.55\" cy=\"-167.26\" r=\"1.5\"/><circle class=\"k fd\" cx=\"35.55\" cy=\"-167.26\" r=\"1.5\"/><circle class=\"k fd\" cx=\"-58.49\" cy=\"-160.69\" r=\"1.5\"/><circle class=\"k fd\" cx=\"58.49\" cy=\"-160.69\" r=\"1.5\"/><circle class=\"k fd\" cx=\"-55.91\" cy=\"-145.64\" r=\"0.01\"/>", "outer_2": "<g transform=\"rotate(-17)\"><path class=\"k fc\" d=\"M0,-135 C8.5,-140.58 8.07,-166 0,-166 C-8.07,-166 -8.5,-140.58 0,-135 Z\"/><path class=\"k t\" d=\"M0,-139 L0,-161\"/></g><g transform=\"rotate(17)\"><path class=\"k fc\" d=\"M0,-135 C8.5,-140.58 8.07,-166 0,-166 C-8.07,-166 -8.5,-140.58 0,-135 Z\"/><path class=\"k t\" d=\"M0,-139 L0,-161\"/></g><path class=\"k fa\" d=\"M0,-133 C25,-140.38 23.75,-174 0,-174 C-23.75,-174 -25,-140.38 0,-133 Z\"/><path class=\"k fc\" d=\"M0,-138 C18,-143.76 17.1,-170 0,-170 C-17.1,-170 -18,-143.76 0,-138 Z\"/><path class=\"k fb\" d=\"M0,-143 C11.5,-146.96 10.92,-165 0,-165 C-10.92,-165 -11.5,-146.96 0,-143 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-154\" r=\"4.8\"/><circle class=\"k fa\" cx=\"0\" cy=\"-154\" r=\"1.8\"/><path class=\"k t\" d=\"M0,-138 L0,-148.5\"/><path class=\"k t\" d=\"M0,-159.5 L0,-166\"/><g transform=\"rotate(-9.5)\"><path class=\"k t\" d=\"M0,-141 C5,-150 5,-160 0,-168\"/></g><g transform=\"rotate(9.5)\"><path class=\"k t\" d=\"M0,-141 C5,-150 5,-160 0,-168\"/></g><circle class=\"k fd\" cx=\"-29.87\" cy=\"-169.39\" r=\"1.5\"/><circle class=\"k fd\" cx=\"29.87\" cy=\"-169.39\" r=\"1.5\"/><circle class=\"k fd\" cx=\"-61.64\" cy=\"-160.58\" r=\"1.5\"/><circle class=\"k fd\" cx=\"61.64\" cy=\"-160.58\" r=\"1.5\"/><circle class=\"k fd\" cx=\"-21.74\" cy=\"-137.29\" r=\"1.5\"/><circle class=\"k fd\" cx=\"21.74\" cy=\"-137.29\" r=\"1.5\"/>", "outer_3": "<g transform=\"rotate(-17.5)\"><path class=\"k fb\" d=\"M0,-135 C8,-140.94 4,-157.44 0,-168 C-4,-157.44 -8,-140.94 0,-135 Z\"/><path class=\"k t\" d=\"M0,-139 L0,-163\"/></g><g transform=\"rotate(17.5)\"><path class=\"k fb\" d=\"M0,-135 C8,-140.94 4,-157.44 0,-168 C-4,-157.44 -8,-140.94 0,-135 Z\"/><path class=\"k t\" d=\"M0,-139 L0,-163\"/></g><g transform=\"rotate(-8.5)\"><path class=\"k fc\" d=\"M0,-136 C4,-139.24 2,-148.24 0,-154 C-2,-148.24 -4,-139.24 0,-136 Z\"/><path class=\"k t\" d=\"M0,-140 L0,-149\"/></g><g transform=\"rotate(8.5)\"><path class=\"k fc\" d=\"M0,-136 C4,-139.24 2,-148.24 0,-154 C-2,-148.24 -4,-139.24 0,-136 Z\"/><path class=\"k t\" d=\"M0,-140 L0,-149\"/></g><path class=\"k fa\" d=\"M0,-133 C21,-140.38 11.44,-162.19 0,-174 C-11.44,-162.19 -21,-140.38 0,-133 Z\"/><ellipse class=\"k fc\" cx=\"0\" cy=\"-153\" rx=\"10.8\" ry=\"14.5\"/><ellipse class=\"k fb\" cx=\"0\" cy=\"-153\" rx=\"7.2\" ry=\"10\"/><ellipse class=\"k fd\" cx=\"0\" cy=\"-153\" rx=\"3.6\" ry=\"5.2\"/><circle class=\"k fa\" cx=\"0\" cy=\"-153\" r=\"1.2\"/><path class=\"k t\" d=\"M0,-134 L0,-138.4\"/><path class=\"k t\" d=\"M0,-167.5 L0,-172\"/><circle class=\"k fd\" cx=\"-35.55\" cy=\"-167.26\" r=\"1.5\"/><circle class=\"k fd\" cx=\"35.55\" cy=\"-167.26\" r=\"1.5\"/><circle class=\"k fd\" cx=\"-61.28\" cy=\"-159.64\" r=\"1.5\"/><circle class=\"k fd\" cx=\"61.28\" cy=\"-159.64\" r=\"1.5\"/>", "outer_4": "<g transform=\"rotate(-18)\"><path class=\"k fc\" d=\"M0,-138 C7,-143.04 5.08,-161.52 0,-166 C-5.08,-161.52 -7,-143.04 0,-138 Z\"/><path class=\"k t\" d=\"M0,-142 L0,-161\"/></g><g transform=\"rotate(18)\"><path class=\"k fc\" d=\"M0,-138 C7,-143.04 5.08,-161.52 0,-166 C-5.08,-161.52 -7,-143.04 0,-138 Z\"/><path class=\"k t\" d=\"M0,-142 L0,-161\"/></g><path class=\"k fa\" d=\"M0,-133C6.1,-146 25.62,-152 20.74,-164C18.3,-171 6.1,-171 0,-175C-6.1,-171 -18.3,-171 -20.74,-164C-25.62,-152 -6.1,-146 0,-133Z\"/><path class=\"k fc\" d=\"M0,-138.6C3.9,-147.96 16.38,-152.28 13.26,-160.92C11.7,-165.96 3.9,-165.96 0,-168.84C-3.9,-165.96 -11.7,-165.96 -13.26,-160.92C-16.38,-152.28 -3.9,-147.96 0,-138.6Z\"/><path class=\"k fb\" d=\"M0,-145.8C1.8,-150.48 7.56,-152.64 6.12,-156.96C5.4,-159.48 1.8,-159.48 0,-160.92C-1.8,-159.48 -5.4,-159.48 -6.12,-156.96C-7.56,-152.64 -1.8,-150.48 0,-145.8Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-172.5\" r=\"1.3\"/><path class=\"k t\" d=\"M0,-137 L0,-146\"/><path class=\"k fb\" d=\"M-25,-141 C-30,-147 -28,-155 -23,-155 C-26,-152 -25,-148 -22,-145 Z\"/><path class=\"k fb\" d=\"M25,-141 C30,-147 28,-155 23,-155 C26,-152 25,-148 22,-145 Z\"/><circle class=\"k fd\" cx=\"-35.76\" cy=\"-168.24\" r=\"1.5\"/><circle class=\"k fd\" cx=\"35.76\" cy=\"-168.24\" r=\"1.5\"/><circle class=\"k fd\" cx=\"-29.94\" cy=\"-140.85\" r=\"1.5\"/><circle class=\"k fd\" cx=\"29.94\" cy=\"-140.85\" r=\"1.5\"/>", "ring1_1": "<g transform=\"rotate(-18)\"><path class=\"k fa\" d=\"M-3,-55.5 L-3,-68 A3,3 0 0 1 3,-68 L3,-55.5 A3,3 0 0 1 -3,-55.5 Z\"/><path class=\"k t\" d=\"M0,-56 L0,-67\"/></g><g transform=\"rotate(0)\"><path class=\"k fa\" d=\"M-3,-55.5 L-3,-68 A3,3 0 0 1 3,-68 L3,-55.5 A3,3 0 0 1 -3,-55.5 Z\"/><path class=\"k t\" d=\"M0,-56 L0,-67\"/></g><g transform=\"rotate(18)\"><path class=\"k fa\" d=\"M-3,-55.5 L-3,-68 A3,3 0 0 1 3,-68 L3,-55.5 A3,3 0 0 1 -3,-55.5 Z\"/><path class=\"k t\" d=\"M0,-56 L0,-67\"/></g><g transform=\"rotate(-9)\"><path class=\"k fc\" d=\"M-2.3,-57.3 L-2.3,-64.7 A2.3,2.3 0 0 1 2.3,-64.7 L2.3,-57.3 A2.3,2.3 0 0 1 -2.3,-57.3 Z\"/></g><g transform=\"rotate(9)\"><path class=\"k fc\" d=\"M-2.3,-57.3 L-2.3,-64.7 A2.3,2.3 0 0 1 2.3,-64.7 L2.3,-57.3 A2.3,2.3 0 0 1 -2.3,-57.3 Z\"/></g><g transform=\"rotate(-4.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-61\" r=\"1.1\"/></g><g transform=\"rotate(4.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-61\" r=\"1.1\"/></g><g transform=\"rotate(-13.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-61\" r=\"1.1\"/></g><g transform=\"rotate(13.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-61\" r=\"1.1\"/></g>", "ring1_2": "<g transform=\"rotate(-12)\"><path class=\"k fa\" d=\"M-2,-52C-8,-57 8,-62 2,-66C-1,-68 -2,-70 -1,-71L3,-71C4,-69 6,-66 6,-63C6,-57 -6,-57 2,-52Z\"/><path class=\"k t\" d=\"M0,-54.5 C-4,-58 4,-62 0,-66 C-1.5,-67.5 -1.5,-68.5 0,-69\"/></g><g transform=\"rotate(0)\"><path class=\"k fa\" d=\"M-2,-52C-8,-57 8,-62 2,-66C-1,-68 -2,-70 -1,-71L3,-71C4,-69 6,-66 6,-63C6,-57 -6,-57 2,-52Z\"/><path class=\"k t\" d=\"M0,-54.5 C-4,-58 4,-62 0,-66 C-1.5,-67.5 -1.5,-68.5 0,-69\"/></g><g transform=\"rotate(12)\"><path class=\"k fa\" d=\"M-2,-52C-8,-57 8,-62 2,-66C-1,-68 -2,-70 -1,-71L3,-71C4,-69 6,-66 6,-63C6,-57 -6,-57 2,-52Z\"/><path class=\"k t\" d=\"M0,-54.5 C-4,-58 4,-62 0,-66 C-1.5,-67.5 -1.5,-68.5 0,-69\"/></g><g transform=\"rotate(-6)\"><circle class=\"k fc\" cx=\"0\" cy=\"-61\" r=\"1.2\"/></g><g transform=\"rotate(6)\"><circle class=\"k fc\" cx=\"0\" cy=\"-61\" r=\"1.2\"/></g><g transform=\"rotate(-18)\"><circle class=\"k fc\" cx=\"0\" cy=\"-61\" r=\"1.2\"/></g><g transform=\"rotate(18)\"><circle class=\"k fc\" cx=\"0\" cy=\"-61\" r=\"1.2\"/></g>", "ring1_3": "<g transform=\"rotate(-11.25)\"><path class=\"k fa\" d=\"M-6.5,-54 A6.5,16 0 0 1 6.5,-54 Z\"/><path class=\"k fc\" d=\"M-4.6,-54 A4.6,11 0 0 1 4.6,-54 Z\"/><path class=\"k fb\" d=\"M-2.6,-54 A2.6,6 0 0 1 2.6,-54 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-51.6\" r=\"1.4\"/></g><g transform=\"rotate(11.25)\"><path class=\"k fa\" d=\"M-6.5,-54 A6.5,16 0 0 1 6.5,-54 Z\"/><path class=\"k fc\" d=\"M-4.6,-54 A4.6,11 0 0 1 4.6,-54 Z\"/><path class=\"k fb\" d=\"M-2.6,-54 A2.6,6 0 0 1 2.6,-54 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-51.6\" r=\"1.4\"/></g><circle class=\"k fd\" cx=\"0\" cy=\"-66.5\" r=\"1.5\"/><circle class=\"k fa\" cx=\"0\" cy=\"-66.5\" r=\"0.5\"/>", "ring1_4": "<circle class=\"k fb\" cx=\"-16.69\" cy=\"-51.36\" r=\"1.7\"/><circle class=\"k fb\" cx=\"-11.23\" cy=\"-52.82\" r=\"1.7\"/><circle class=\"k fb\" cx=\"-5.64\" cy=\"-53.7\" r=\"1.7\"/><circle class=\"k fb\" cx=\"0\" cy=\"-54\" r=\"1.7\"/><circle class=\"k fb\" cx=\"5.64\" cy=\"-53.7\" r=\"1.7\"/><circle class=\"k fb\" cx=\"11.23\" cy=\"-52.82\" r=\"1.7\"/><circle class=\"k fb\" cx=\"16.69\" cy=\"-51.36\" r=\"1.7\"/><circle class=\"k fa\" cx=\"-15.79\" cy=\"-58.92\" r=\"2.3\"/><circle class=\"k fa\" cx=\"-9.54\" cy=\"-60.25\" r=\"2.3\"/><circle class=\"k fa\" cx=\"-3.19\" cy=\"-60.92\" r=\"2.3\"/><circle class=\"k fa\" cx=\"3.19\" cy=\"-60.92\" r=\"2.3\"/><circle class=\"k fa\" cx=\"9.54\" cy=\"-60.25\" r=\"2.3\"/><circle class=\"k fa\" cx=\"15.79\" cy=\"-58.92\" r=\"2.3\"/><circle class=\"k fc\" cx=\"-21.01\" cy=\"-64.67\" r=\"2.9\"/><circle class=\"k fc\" cx=\"-14.14\" cy=\"-66.51\" r=\"2.9\"/><circle class=\"k fc\" cx=\"-7.11\" cy=\"-67.63\" r=\"2.9\"/><circle class=\"k fc\" cx=\"0\" cy=\"-68\" r=\"2.9\"/><circle class=\"k fc\" cx=\"7.11\" cy=\"-67.63\" r=\"2.9\"/><circle class=\"k fc\" cx=\"14.14\" cy=\"-66.51\" r=\"2.9\"/><circle class=\"k fc\" cx=\"21.01\" cy=\"-64.67\" r=\"2.9\"/><circle class=\"k fa\" cx=\"0\" cy=\"-61\" r=\"1\"/><circle class=\"k fd\" cx=\"0\" cy=\"-61\" r=\"3.2\"/><circle class=\"k fa\" cx=\"0\" cy=\"-61\" r=\"1.1\"/>", "ring2_1": "<g transform=\"rotate(-18.5)\"><path class=\"k fb\" d=\"M0,-76 C5.4,-80.32 2.7,-92.32 0,-100 C-2.7,-92.32 -5.4,-80.32 0,-76 Z\"/><path class=\"k t\" d=\"M0,-80 L0,-95\"/></g><g transform=\"rotate(18.5)\"><path class=\"k fb\" d=\"M0,-76 C5.4,-80.32 2.7,-92.32 0,-100 C-2.7,-92.32 -5.4,-80.32 0,-76 Z\"/><path class=\"k t\" d=\"M0,-80 L0,-95\"/></g><path class=\"k fa\" d=\"M0,-75 C17,-80.94 14.24,-105.36 0,-108 C-14.24,-105.36 -17,-80.94 0,-75 Z\"/><path class=\"k fc\" d=\"M0,-79 C11,-83.32 8.72,-100.31 0,-103 C-8.72,-100.31 -11,-83.32 0,-79 Z\"/><path class=\"k fb\" d=\"M0,-83 C5.8,-85.7 4.21,-95.6 0,-98 C-4.21,-95.6 -5.8,-85.7 0,-83 Z\"/><path class=\"k t\" d=\"M0,-86 L0,-97\"/><circle class=\"k fd\" cx=\"0\" cy=\"-105\" r=\"1.5\"/><circle class=\"k fd\" cx=\"0\" cy=\"-76.5\" r=\"2\"/>", "ring2_2": "<path class=\"k fb\" d=\"M-14.25,-78.2C-24.15,-80.4 -29.65,-90.3 -20.85,-95.25C-16.45,-97.45 -11.5,-93.6 -14.8,-91.4C-18.65,-89.75 -18.65,-84.8 -14.25,-78.2Z\"/><path class=\"k fb\" d=\"M19.75,-78.2C9.85,-80.4 4.35,-90.3 13.15,-95.25C17.55,-97.45 22.5,-93.6 19.2,-91.4C15.35,-89.75 15.35,-84.8 19.75,-78.2Z\"/><path class=\"k fa\" d=\"M-6.5,-76C16.9,-80 29.9,-98 9.1,-107C-1.3,-111 -13,-104 -5.2,-100C3.9,-97 3.9,-88 -6.5,-76Z\"/><path class=\"k fc\" d=\"M-1.75,-82.84C12.76,-85.32 20.82,-96.48 7.92,-102.06C1.47,-104.54 -5.78,-100.2 -0.94,-97.72C4.7,-95.86 4.7,-90.28 -1.75,-82.84Z\"/><path class=\"k fb\" d=\"M2.5,-88.96C9.05,-90.08 12.69,-95.12 6.87,-97.64C3.96,-98.76 0.68,-96.8 2.86,-95.68C5.41,-94.84 5.41,-92.32 2.5,-88.96Z\"/><circle class=\"k fd\" cx=\"-26.92\" cy=\"-100.46\" r=\"1.4\"/><circle class=\"k fd\" cx=\"-13.57\" cy=\"-103.11\" r=\"1.4\"/><circle class=\"k fd\" cx=\"13.57\" cy=\"-103.11\" r=\"1.4\"/><circle class=\"k fd\" cx=\"26.92\" cy=\"-100.46\" r=\"1.4\"/><circle class=\"k fd\" cx=\"-16.63\" cy=\"-78.25\" r=\"1.4\"/><circle class=\"k fd\" cx=\"16.63\" cy=\"-78.25\" r=\"1.4\"/><circle class=\"k fd\" cx=\"-11\" cy=\"-96\" r=\"1.3\"/><circle class=\"k fd\" cx=\"12\" cy=\"-86\" r=\"1.3\"/>", "ring2_3": "<path class=\"k fa\" d=\"M0,-74 C-14.5,-80.12 -7.25,-97.12 0,-108 Z\"/><path class=\"k fb\" d=\"M0,-74 C14.5,-80.12 7.25,-97.12 0,-108 Z\"/><path class=\"k t\" d=\"M0,-82 L-8.5,-91\"/><path class=\"k t\" d=\"M0,-82 L8.5,-91\"/><path class=\"k t\" d=\"M0,-88 L-8.5,-97\"/><path class=\"k t\" d=\"M0,-88 L8.5,-97\"/><path class=\"k t\" d=\"M0,-94 L-8.5,-103\"/><path class=\"k t\" d=\"M0,-94 L8.5,-103\"/><path class=\"k t\" d=\"M0,-100 L-8.5,-109\"/><path class=\"k t\" d=\"M0,-100 L8.5,-109\"/><path class=\"k t\" d=\"M0,-77 L0,-104\"/><g transform=\"rotate(-17)\"><path class=\"k fc\" d=\"M0,-76 C4.6,-79.78 2.3,-90.28 0,-97 C-2.3,-90.28 -4.6,-79.78 0,-76 Z\"/><path class=\"k t\" d=\"M0,-80 L0,-93\"/></g><g transform=\"rotate(17)\"><path class=\"k fc\" d=\"M0,-76 C4.6,-79.78 2.3,-90.28 0,-97 C-2.3,-90.28 -4.6,-79.78 0,-76 Z\"/><path class=\"k t\" d=\"M0,-80 L0,-93\"/></g>", "ring2_4": "<path class=\"k fa\" d=\"M0,-75C4,-86 18,-90 14,-100C12,-106 4,-106 0,-109C-4,-106 -12,-106 -14,-100C-18,-90 -4,-86 0,-75Z\"/><path class=\"k fc\" d=\"M0,-83C2.4,-89.6 10.8,-92 8.4,-98C7.2,-101.6 2.4,-101.6 0,-103.4C-2.4,-101.6 -7.2,-101.6 -8.4,-98C-10.8,-92 -2.4,-89.6 0,-83Z\"/><path class=\"k fb\" d=\"M0,-90C1,-92.75 4.5,-93.75 3.5,-96.25C3,-97.75 1,-97.75 0,-98.5C-1,-97.75 -3,-97.75 -3.5,-96.25C-4.5,-93.75 -1,-92.75 0,-90Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-106\" r=\"1.3\"/><circle class=\"k fd\" cx=\"30.1\" cy=\"-82.69\" r=\"2.4\"/><circle class=\"k fa\" cx=\"30.1\" cy=\"-82.69\" r=\"0.8\"/><circle class=\"k fd\" cx=\"-30.1\" cy=\"-82.69\" r=\"2.4\"/><circle class=\"k fa\" cx=\"-30.1\" cy=\"-82.69\" r=\"0.8\"/><circle class=\"k fb\" cx=\"32.56\" cy=\"-94.55\" r=\"1.4\"/><circle class=\"k fb\" cx=\"-32.56\" cy=\"-94.55\" r=\"1.4\"/>", "ring2_5": "<path class=\"k fa\" d=\"M0,-75C22,-80 23,-100 3,-109C11,-97 8,-85 0,-75Z\"/><path class=\"k fc\" d=\"M3.6,-83.1C15.7,-85.85 16.25,-96.85 5.25,-101.8C9.65,-95.2 8,-88.6 3.6,-83.1Z\"/><path class=\"k t\" d=\"M-0.5,-80 C7,-85 10,-92 6,-98 C3,-102 -1,-100 0,-96\"/><circle class=\"k fd\" cx=\"7.5\" cy=\"-96\" r=\"1.2\"/><circle class=\"k fd\" cx=\"-9\" cy=\"-84\" r=\"2.2\"/><circle class=\"k fa\" cx=\"-9\" cy=\"-84\" r=\"0.7\"/><circle class=\"k fb\" cx=\"-12\" cy=\"-99\" r=\"1.4\"/><circle class=\"k fb\" cx=\"-6\" cy=\"-102\" r=\"1.2\"/>", "ring3_1": "<path class=\"k t\" d=\"M-45.16,-109.02 A118,118 0 0 1 45.16,-109.02\"/><g transform=\"rotate(-15)\"><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"4.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-118\" r=\"2.2\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.7\"/></g><g transform=\"rotate(0)\"><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"4.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-118\" r=\"2.2\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.7\"/></g><g transform=\"rotate(15)\"><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"4.6\"/><circle class=\"k fd\" cx=\"0\" cy=\"-118\" r=\"2.2\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.7\"/></g><g transform=\"rotate(-7.5)\"><circle class=\"k fc\" cx=\"0\" cy=\"-118\" r=\"2.4\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.8\"/></g><g transform=\"rotate(7.5)\"><circle class=\"k fc\" cx=\"0\" cy=\"-118\" r=\"2.4\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.8\"/></g><g transform=\"rotate(-21)\"><circle class=\"k fc\" cx=\"0\" cy=\"-118\" r=\"2.4\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.8\"/></g><g transform=\"rotate(21)\"><circle class=\"k fc\" cx=\"0\" cy=\"-118\" r=\"2.4\"/><circle class=\"k fa\" cx=\"0\" cy=\"-118\" r=\"0.8\"/></g>", "ring3_2": "<g transform=\"rotate(-15)\"><path class=\"k fa\" d=\"M-5.5,-111 L0,-126 L5.5,-111 Z\"/><path class=\"k fc\" d=\"M-2.6,-113 L0,-121 L2.6,-113 Z\"/></g><g transform=\"rotate(0)\"><path class=\"k fa\" d=\"M-5.5,-111 L0,-126 L5.5,-111 Z\"/><path class=\"k fc\" d=\"M-2.6,-113 L0,-121 L2.6,-113 Z\"/></g><g transform=\"rotate(15)\"><path class=\"k fa\" d=\"M-5.5,-111 L0,-126 L5.5,-111 Z\"/><path class=\"k fc\" d=\"M-2.6,-113 L0,-121 L2.6,-113 Z\"/></g><g transform=\"rotate(-7.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-121.5\" r=\"1.4\"/><path class=\"k t\" d=\"M0,-111 L0,-114.5\"/></g><g transform=\"rotate(7.5)\"><circle class=\"k fb\" cx=\"0\" cy=\"-121.5\" r=\"1.4\"/><path class=\"k t\" d=\"M0,-111 L0,-114.5\"/></g>", "ring3_3": "<path class=\"k t\" d=\"M-43.63,-105.32 A114,114 0 0 1 43.63,-105.32\"/><path class=\"k t\" d=\"M-47.45,-114.56 A124,124 0 0 1 47.45,-114.56\"/><g transform=\"rotate(-17.5)\"><path class=\"k fa\" d=\"M-2,-114 L-2,-124 A2,2 0 0 1 2,-124 L2,-114 A2,2 0 0 1 -2,-114 Z\"/><path class=\"k t\" d=\"M0,-116 L0,-122\"/></g><g transform=\"rotate(-10.5)\"><path class=\"k fa\" d=\"M-2,-114 L-2,-124 A2,2 0 0 1 2,-124 L2,-114 A2,2 0 0 1 -2,-114 Z\"/><path class=\"k t\" d=\"M0,-116 L0,-122\"/></g><g transform=\"rotate(-3.5)\"><path class=\"k fa\" d=\"M-2,-114 L-2,-124 A2,2 0 0 1 2,-124 L2,-114 A2,2 0 0 1 -2,-114 Z\"/><path class=\"k t\" d=\"M0,-116 L0,-122\"/></g><g transform=\"rotate(3.5)\"><path class=\"k fa\" d=\"M-2,-114 L-2,-124 A2,2 0 0 1 2,-124 L2,-114 A2,2 0 0 1 -2,-114 Z\"/><path class=\"k t\" d=\"M0,-116 L0,-122\"/></g><g transform=\"rotate(10.5)\"><path class=\"k fa\" d=\"M-2,-114 L-2,-124 A2,2 0 0 1 2,-124 L2,-114 A2,2 0 0 1 -2,-114 Z\"/><path class=\"k t\" d=\"M0,-116 L0,-122\"/></g><g transform=\"rotate(17.5)\"><path class=\"k fa\" d=\"M-2,-114 L-2,-124 A2,2 0 0 1 2,-124 L2,-114 A2,2 0 0 1 -2,-114 Z\"/><path class=\"k t\" d=\"M0,-116 L0,-122\"/></g><g transform=\"rotate(-14)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.2\"/></g><g transform=\"rotate(-7)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.2\"/></g><g transform=\"rotate(0)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.2\"/></g><g transform=\"rotate(7)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.2\"/></g><g transform=\"rotate(14)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.2\"/></g>", "ring3_4": "<path class=\"k t\" d=\"M-45.54,-109.94 A119,119 0 0 1 45.54,-109.94\"/><g transform=\"rotate(-15)\"><path class=\"k fa\" d=\"M0,-127.2 L5.6,-119 L0,-110.8 L-5.6,-119 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.5\"/></g><g transform=\"rotate(0)\"><path class=\"k fa\" d=\"M0,-127.2 L5.6,-119 L0,-110.8 L-5.6,-119 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.5\"/></g><g transform=\"rotate(15)\"><path class=\"k fa\" d=\"M0,-127.2 L5.6,-119 L0,-110.8 L-5.6,-119 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.5\"/></g><g transform=\"rotate(-7.5)\"><path class=\"k fc\" d=\"M0,-123.6 L3.2,-119 L0,-114.4 L-3.2,-119 Z\"/></g><g transform=\"rotate(7.5)\"><path class=\"k fc\" d=\"M0,-123.6 L3.2,-119 L0,-114.4 L-3.2,-119 Z\"/></g><g transform=\"rotate(-21)\"><path class=\"k fc\" d=\"M0,-123.6 L3.2,-119 L0,-114.4 L-3.2,-119 Z\"/></g><g transform=\"rotate(21)\"><path class=\"k fc\" d=\"M0,-123.6 L3.2,-119 L0,-114.4 L-3.2,-119 Z\"/></g>", "ring3_5": "<g transform=\"rotate(-15)\"><path class=\"k fa\" d=\"M0,-127 L1.84,-120.84 L8,-119 L1.84,-117.16 L0,-111 L-1.84,-117.16 L-8,-119 L-1.84,-120.84 Z\"/></g><g transform=\"rotate(0)\"><path class=\"k fa\" d=\"M0,-127 L1.84,-120.84 L8,-119 L1.84,-117.16 L0,-111 L-1.84,-117.16 L-8,-119 L-1.84,-120.84 Z\"/></g><g transform=\"rotate(15)\"><path class=\"k fa\" d=\"M0,-127 L1.84,-120.84 L8,-119 L1.84,-117.16 L0,-111 L-1.84,-117.16 L-8,-119 L-1.84,-120.84 Z\"/></g><g transform=\"rotate(-7.5)\"><path class=\"k fc\" d=\"M0,-123.4 L1.13,-120.13 L4.4,-119 L1.13,-117.87 L0,-114.6 L-1.13,-117.87 L-4.4,-119 L-1.13,-120.13 Z\"/></g><g transform=\"rotate(7.5)\"><path class=\"k fc\" d=\"M0,-123.4 L1.13,-120.13 L4.4,-119 L1.13,-117.87 L0,-114.6 L-1.13,-117.87 L-4.4,-119 L-1.13,-120.13 Z\"/></g><g transform=\"rotate(-15)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.1\"/></g><g transform=\"rotate(0)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.1\"/></g><g transform=\"rotate(15)\"><circle class=\"k fd\" cx=\"0\" cy=\"-119\" r=\"1.1\"/></g>", "sparkle_1": "<path class=\"k fa\" d=\"M0,-143 C1.6,-148 3.6,-150 9,-151.5 C3.6,-153 1.6,-155 0,-160 C-1.6,-155 -3.6,-153 -9,-151.5 C-3.6,-150 -1.6,-148 0,-143 Z\"/><circle class=\"k fd\" cx=\"0\" cy=\"-151.5\" r=\"1.4\"/><circle class=\"k fb\" cx=\"0\" cy=\"-139\" r=\"0.9\"/><circle class=\"k fb\" cx=\"0\" cy=\"-164\" r=\"0.9\"/>"};
+/*GRACE_END*/
+/* ===== 끼우는 자리 끝 ===== */
+var PALS=[
+ {n:'새벽 파랑',nm:'새벽빛 파란',c:['#46627f','#7f9cb8','#b9cbdc','#d9ccae','#c98a62']},
+ {n:'살구',nm:'살구빛',c:['#dc9e7c','#c9805f','#efcfb4','#8f6e60','#5f8a86']},
+ {n:'초록',nm:'초록빛',c:['#5f8266','#8fae92','#c6d6ba','#82704f','#c47a62']},
+ {n:'보라',nm:'보랏빛',c:['#7b6c9b','#a99dc4','#d4cae1','#8c6279','#cfa457']},
+ {n:'회색빛',nm:'회색빛',c:['#7c8085','#a9adb0','#d1d2d0','#5d6168','#b38f5e']}
+];
+if(GRACE_PALETTES&&GRACE_PALETTES.length===5){GRACE_PALETTES.forEach(function(c,i){if(c&&c.length>=5)PALS[i].c=c.slice(0,5)})}
+function gp(k,def){return GRACE_PIECES[k]||def}
+var curAns=[];
+function GP(k){return GRACE_PIECES[k]}
+function gwrap(P,inner){return '<g class="gp" style="--c0:'+P.c[0]+';--c1:'+P.c[1]+';--c2:'+P.c[2]+';--c3:'+P.c[3]+';--c4:'+P.c[4]+'">'+inner+'</g>'}
+function gring(key,P,skipWedge,off,sc){var s='';for(var i=0;i<8;i++){if(i===skipWedge)continue;s+=rot(GRACE_PIECES[key],i*45+(off||0))}return gwrap(P,s)}
+function gOuter(a,P){var blank=a[7]!=null?a[7]*2:-1;return gring('outer_'+(a[6]+1),P,blank)}
+function gSpark(n,P){if(!n||!GP('sparkle_1'))return '';var u=GRACE_PIECES.sparkle_1,s='';
+  for(var i=0;i<8;i++){if(n===4&&i%2)continue;s+=rot(u,22.5+i*45)}
+  if(n===16){for(var j=0;j<8;j++)s+=rot('<g transform="translate(0 -151.5) scale(.62) translate(0 151.5)">'+u+'</g>',j*45)}
+  return gwrap(P,s)}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function lcmN(){var n=Q[1].v[curAns[1]!=null?curAns[1]:2];return n*8/gcd(n,8)}
+function units(min){var L=lcmN(),m=Math.max(1,Math.ceil(min/L));return L*m}
+function ann(r1,r2,fill,op){return '<path fill-rule="evenodd" fill="'+fill+'" fill-opacity="'+op+'" d="M'+r2+',0A'+r2+','+r2+' 0 1 0 '+(-r2)+',0A'+r2+','+r2+' 0 1 0 '+r2+',0ZM'+r1+',0A'+r1+','+r1+' 0 1 1 '+(-r1)+',0A'+r1+','+r1+' 0 1 1 '+r1+',0Z"/>'}
+/* ---------- 질문 12개 (보기 · 그림 요소 짝) ---------- */
+var Q=[
+ {q:'올해를 색으로 하면?',lab:'올해의 색',o:['새벽 파랑','살구','초록','보라','회색빛'],d:['중심 바탕이 새벽 파랑이 됐어요','중심 바탕이 살구빛이 됐어요','중심 바탕이 초록빛이 됐어요','중심 바탕이 보랏빛이 됐어요','중심 바탕이 회색빛이 됐어요']},
+ {q:'올해 가장 많이 한 것은?',lab:'가장 많이 한 것',o:['일','사람','쉼','배움','떠남'],v:[4,6,8,10,12],d:['가운데에 물방울 꽃잎이 둥글게 피었어요','가운데에 눈동자 같은 둥근 꽃이 피었어요','가운데에 소용돌이 꽃이 돌아요','가운데에 뾰족한 별꽃이 피었어요','가운데에 촘촘한 겹꽃이 피었어요']},
+ {q:'올해의 속도는 어땠어요?',lab:'속도',o:['달리기','걷기','돌아가기','멈춤'],d:['첫 고리에 곧은 막대가 촘촘히 서 있어요','첫 고리에 물결이 흘러요','첫 고리에 작은 꽃봉오리가 이어졌어요','첫 고리에 점이 겹겹이 놓였어요']},
+ {q:'올해 가장 큰 변화는?',lab:'가장 큰 변화',o:['일','관계','몸','돈','마음'],d:['둘째 고리에 겹꽃잎이 피었어요','둘째 고리에 휘어진 물방울 무늬가 돌아요','둘째 고리에 잎사귀가 자랐어요','둘째 고리에 둥근 꽃봉오리가 앉았어요','둘째 고리에 초승달이 떠 있어요']},
+ {q:'올해 나를 지탱해 준 것은?',lab:'나를 지탱한 것',o:['사람','습관','취미','돈','운'],d:['셋째 고리에 작은 동그라미가 돌아요','셋째 고리에 삼각 무늬가 서 있어요','셋째 고리에 가는 눈금 띠가 둘렀어요','셋째 고리에 작은 마름모가 박혔어요','셋째 고리에 별 무늬가 떴어요']},
+ {q:'가장 힘들었던 달의 날씨는?',lab:'힘든 달의 날씨',o:['비','안개','바람','맑음'],v:[2.4,3.2,1.6,.8],d:['고리 사이 선이 굵고 또렷해요','고리 사이 선이 가장 굵어요','고리 사이 선이 가볍고 가늘어요','고리 사이 선이 가장 가늘어요']},
+ {q:'올해 잘한 일 하나의 크기는?',lab:'잘한 일의 크기',o:['작지만 확실','보통','커요','아직 모르겠어요'],v:[8,12,16,24],d:['바깥 고리에 뾰족한 방울 꽃잎이 피었어요','바깥 고리에 눈동자 꽃잎과 긴 잎이 번갈아 피었어요','바깥 고리에 작은 눈 꽃잎과 가는 잎이 피었어요','바깥 고리에 두툼한 겹꽃잎이 피었어요']},
+ {q:'올해 놓아준 것은?',lab:'놓아준 것',o:['걱정','관계','습관','완벽'],v:[0,.25,.5,.75],d:['바깥 꽃잎 한 장을 위쪽에 비워 뒀어요','바깥 꽃잎 한 장을 오른쪽에 비워 뒀어요','바깥 꽃잎 한 장을 아래쪽에 비워 뒀어요','바깥 꽃잎 한 장을 왼쪽에 비워 뒀어요']},
+ {q:'올해 새로 시작한 것은?',lab:'새로 시작한 것',o:['있어요','딱 하나','여러 개','아직 없어요'],v:[8,4,16,0],d:function(i){var n=[8,4,16,0][i];return n?'반짝이가 '+n+'개 떠올랐어요':'반짝이 없이 고요하게 두었어요'}},
+ {q:'올해 얼마나 웃었어요?',lab:'웃은 느낌',o:['드물게','가끔','자주','계속'],v:[.28,.5,.75,1],d:['중심과 바깥 테두리의 포인트 선이 은은해요','중심과 바깥 테두리의 포인트 선이 차분해요','중심과 바깥 테두리의 포인트 선이 또렷해요','중심과 바깥 테두리의 포인트 선이 가장 맑아요']},
+ {q:'내년에 가져갈 것은?',lab:'내년에 가져갈 것',o:['용기','여유','꾸준함','호기심'],d:['가장자리에 뾰족한 삼각 장식이 둘렀어요','가장자리에 둥근 물결 장식이 둘렀어요','가장자리에 가지런한 눈금 장식이 둘렀어요','가장자리에 작은 동그라미 장식이 둘렀어요']},
+ {q:'올해 한 줄 소감은?',lab:'한 줄 소감',o:['다시, 천천히','충분한 한 해','고마운 한 해','아직 가는 중'],ln:[['다시,','천천히'],['충분한','한 해'],['고마운','한 해'],['아직','가는 중']],d:function(i){return '가운데에 「'+['다시, 천천히','충분한 한 해','고마운 한 해','아직 가는 중'][i]+'」 글씨가 놓였어요'}}
+];
+var ROUTE=[0,1,2,3,4,5,6,7,8,9,10,11];
+
+/* ---------- 색 유틸 ---------- */
+function hex2hsl(h){var r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=0,hh=0;if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===r)hh=(g-b)/d+(g<b?6:0);else if(mx===g)hh=(b-r)/d+2;else hh=(r-g)/d+4;hh*=60}return[hh,s,l]}
+function hsl(h,s,l){return 'hsl('+h.toFixed(0)+','+(s*100).toFixed(0)+'%,'+(l*100).toFixed(0)+'%)'}
+function accent(pal,k){var a=hex2hsl(GP('center_1')?pal[1]:pal[4]);return hsl(a[0],Math.min(.72,a[1]*(0.3+0.7*k)*1.0),a[2]+(1-k)*.07)}
+
+/* ---------- 도형 조각 ---------- */
+function rot(inner,a){return '<g transform="rotate('+a.toFixed(2)+')">'+inner+'</g>'}
+function ringUnits(n,unit,off){var s='';for(var i=0;i<n;i++)s+=rot(unit,(i+(off||0))*360/n);return s}
+function f(x){return (+x).toFixed(2)}
+
+function layerCenter(ans,P){
+  if(GP('center_1'))return '<circle r="200" fill="'+P.c[4]+'" fill-opacity=".55"/><circle r="44" fill="'+P.c[3]+'"/><circle r="44" fill="none" stroke="'+P.c[0]+'" stroke-width=".9"/>';
+  return '<circle r="44" fill="'+P.c[0]+'"/><circle r="44" fill="none" stroke="'+P.c[2]+'" stroke-width=".8" opacity=".7"/>'}
+function layerPetalsC(n,P,a){
+  if(a&&GP('center_'+(a[1]+1)))return gring('center_'+(a[1]+1),P);
+  var w=Math.min(6,Math.PI*38/n*.46);
+  var u='<path d="M0,-34 C'+f(w)+',-37 '+f(w)+',-40 0,-43.5 C'+f(-w)+',-40 '+f(-w)+',-37 0,-34Z" fill="'+P.c[2]+'" fill-opacity=".55" stroke="#fbf7ee" stroke-width=".8"/>';
+  return ringUnits(n,u)+'<circle r="32" fill="#fbf7ee" fill-opacity=".92" stroke="'+P.c[2]+'" stroke-width=".8"/>'
+}
+function layerRing1(k,P){
+  if(GP('ring1_'+(k+1)))return gring('ring1_'+(k+1),P);
+  var s=ann(50,72.5,P.c[2],.22),st=P.c[0],c1=P.c[1],n=units(32);
+  if(k===0){s+=ringUnits(n,gp('ring1_0','<line x1="0" y1="-52.5" x2="0" y2="-69.5" stroke="'+st+'" stroke-width=".8"/><line x1="0" y1="-56" x2="0" y2="-66" stroke="'+c1+'" stroke-width="1.6" opacity=".6"/>'))}
+  else if(k===1){for(var w=0;w<2;w++){var pts=[];for(var i=0;i<=720;i++){var t=i/720*Math.PI*2,r=(w?58:64)+3.6*Math.sin(t*n/2+(w?Math.PI:0));pts.push(f(r*Math.sin(t))+','+f(-r*Math.cos(t)))}s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(w?c1:st)+'" stroke-width=".9"/>'}}
+  else if(k===2){s+=ringUnits(n,gp('ring1_2','<path d="M-6,-54 Q0,-68 6,-54" fill="none" stroke="'+st+'" stroke-width=".85"/><path d="M-3.2,-54 Q0,-62 3.2,-54" fill="none" stroke="'+c1+'" stroke-width=".8"/>'))}
+  else{s+=ringUnits(n,gp('ring1_3','<circle cy="-61" r="2.4" fill="'+c1+'" stroke="'+st+'" stroke-width=".6"/>'))+ringUnits(n,'<circle cy="-61" r=".8" fill="'+st+'"/>',.5)}
+  return s
+}
+function layerRing2(k,P){
+  if(GP('ring2_'+(k+1)))return gring('ring2_'+(k+1),P);
+  var cnt=[8,8,8,8,8],N=Q[1].v[curAns[1]!=null?curAns[1]:2];
+  var n=(N===8||N===4)?8:(N===10?10:12),sx=Math.min(1,8/n*1.25);
+  var shapes=[
+   'M0,-77 C12,-85 12,-99 0,-108 C-12,-99 -12,-85 0,-77Z',
+   '',
+   'M0,-77 C4,-90 16,-92 14,-100 C12,-109 -12,-109 -14,-100 C-16,-92 -4,-90 0,-77Z',
+   'M0,-77 L11.5,-92.5 L0,-108 L-11.5,-92.5Z',
+   'M0,-77 C20,-83 20,-100 2,-108 C9,-96 7,-86 0,-77Z'
+  ];
+  var u,c0=P.c[0];
+  if(k===1)u='<circle cy="-93" r="13" fill="'+P.c[1]+'" fill-opacity=".5" stroke="'+c0+'" stroke-width=".9"/><circle cy="-93" r="8.5" fill="none" stroke="'+c0+'" stroke-width=".6" opacity=".8"/><circle cy="-93" r="4" fill="'+P.c[3]+'" fill-opacity=".5" stroke="'+c0+'" stroke-width=".6"/>';
+  else u='<path d="'+shapes[k]+'" fill="'+P.c[1]+'" fill-opacity=".52" stroke="'+c0+'" stroke-width=".9" stroke-linejoin="round"/><path d="'+shapes[k]+'" transform="translate(0 -92.5) scale(.55) translate(0 92.5)" fill="'+P.c[2]+'" fill-opacity=".6" stroke="'+c0+'" stroke-width=".6"/><line x1="0" y1="-80" x2="0" y2="-102" stroke="'+c0+'" stroke-width=".6" opacity=".7"/><line x1="0" y1="-82" x2="-4" y2="-96" stroke="'+c0+'" stroke-width=".5" opacity=".55"/><line x1="0" y1="-82" x2="4" y2="-96" stroke="'+c0+'" stroke-width=".5" opacity=".55"/>';
+  u=gp('ring2_'+k,u);
+  return ann(73,109,P.c[1],.12)+ringUnits(n,'<g transform="scale('+sx.toFixed(2)+' 1)">'+u+'</g>')
+}
+function layerRing3(k,P){
+  if(GP('ring3_'+(k+1)))return gring('ring3_'+(k+1),P);
+  var st=P.c[0],c=P.c[2],u,n=units(40);
+  if(k===0)u='<circle cy="-119" r="3.3" fill="'+c+'" stroke="'+st+'" stroke-width=".7"/><circle cy="-119" r="1" fill="'+st+'"/>';
+  else if(k===1)u='<path d="M-4.5,-112 L0,-126 L4.5,-112Z" fill="'+c+'" fill-opacity=".8" stroke="'+st+'" stroke-width=".7" stroke-linejoin="round"/><line x1="0" y1="-114" x2="0" y2="-122" stroke="'+st+'" stroke-width=".5"/>';
+  else if(k===2)u='<line x1="-2.6" y1="-112" x2="-2.6" y2="-126" stroke="'+st+'" stroke-width=".7"/><line x1="0" y1="-113" x2="0" y2="-125" stroke="'+P.c[1]+'" stroke-width=".9"/><line x1="2.6" y1="-112" x2="2.6" y2="-126" stroke="'+st+'" stroke-width=".7"/>';
+  else if(k===3)u='<path d="M0,-113 L4,-119 L0,-125 L-4,-119Z" fill="'+c+'" stroke="'+st+'" stroke-width=".7"/><circle cy="-119" r="1" fill="'+st+'"/>';
+  else u='<path d="M0,-113 L1.4,-117.6 L5.5,-119 L1.4,-120.4 L0,-125 L-1.4,-120.4 L-5.5,-119 L-1.4,-117.6Z" fill="'+c+'" stroke="'+st+'" stroke-width=".6"/>';
+  return ann(109,129,P.c[2],.25)+ringUnits(n,gp('ring3_'+k,u))
+}
+function outerPetal(M,P){
+  var w=Math.min(20,Math.PI*2*150/M*.40);
+  return 'M0,-133 C'+f(w)+',-143 '+f(w)+',-161 0,-173 C'+f(-w)+',-161 '+f(-w)+',-143 0,-133Z'
+}
+function layerOuter(M,blankIdx,P){
+  var d=outerPetal(M,P),s=ann(131,175,P.c[3],.1),w=Math.min(20,Math.PI*2*150/M*.40);
+  var u=gp('outer','<path d="'+d+'" fill="'+P.c[3]+'" fill-opacity=".34" stroke="'+P.c[0]+'" stroke-width=".85" stroke-linejoin="round"/><path d="M0,-139 C'+f(w*.55)+',-146 '+f(w*.55)+',-158 0,-166 C'+f(-w*.55)+',-158 '+f(-w*.55)+',-146 0,-139Z" fill="'+P.c[2]+'" fill-opacity=".55" stroke="'+P.c[0]+'" stroke-width=".55"/><line x1="0" y1="-135" x2="0" y2="-168" stroke="'+P.c[0]+'" stroke-width=".55" opacity=".7"/><line x1="0" y1="-137" x2="'+f(-w*.45)+'" y2="-158" stroke="'+P.c[0]+'" stroke-width=".45" opacity=".55"/><line x1="0" y1="-137" x2="'+f(w*.45)+'" y2="-158" stroke="'+P.c[0]+'" stroke-width=".45" opacity=".55"/>');
+  for(var i=0;i<M;i++){if(i===blankIdx)continue;s+=rot(u,i*360/M)}
+  return s
+}
+function layerBlank(M,idx,P,acc){
+  if(idx<0)return '';
+  var d=outerPetal(M,P);
+  return rot('<path d="'+d+'" fill="none" stroke="'+acc+'" stroke-width="1" stroke-dasharray="2.5 3" stroke-linejoin="round"/><circle cy="-153" r="2.2" fill="'+acc+'"/>',idx*360/M)
+}
+function layerSep(w,P){
+  var s='',rs=[50,72.5,108,130,176];
+  rs.forEach(function(r,i){s+='<circle r="'+r+'" fill="none" stroke="'+P.c[0]+'" stroke-width="'+f(w*(i===4?1:.8))+'" opacity="'+(i===4?'.85':'.7')+'"/>'});
+  return s
+}
+function layerSpark(n,acc){
+  if(!n)return '';
+  var u='<path d="M0,-151 L2,-153.2 L0,-157.5 L-2,-153.2Z" fill="'+acc+'" stroke="#fbf7ee" stroke-width=".7" transform="translate(0 0)"/>';
+  var s='';
+  for(var i=0;i<n;i++){
+    var a=(i+.5)*360/n;
+    s+=rot('<path d="M0,-146 L2.4,-150.5 L7,-152 L2.4,-153.5 L0,-158 L-2.4,-153.5 L-7,-152 L-2.4,-150.5Z" fill="'+acc+'" stroke="#fbf7ee" stroke-width=".8" stroke-linejoin="round"/>',a)
+  }
+  return s
+}
+function layerEdge(k,P,acc){
+  if(GP('edge_'+(k+1)))return gring('edge_'+(k+1),P);
+  var st=P.c[0],c=P.c[1],u,n=units(48),s=ann(176,194,P.c[1],.1);
+  if(k===0){u='<path d="M-4.6,-178 Q-1,-186 0,-195 Q1,-186 4.6,-178Z" fill="'+c+'" fill-opacity=".7" stroke="'+st+'" stroke-width=".7" stroke-linejoin="round"/><path d="M-1.6,-179 Q0,-185 0,-189 Q1,-184 1.6,-179Z" fill="'+acc+'" opacity=".85"/>'}
+  else if(k===1){u='<path d="M-8,-177 Q0,-192 8,-177" fill="none" stroke="'+st+'" stroke-width=".85"/><path d="M-4.6,-177 Q0,-185 4.6,-177" fill="none" stroke="'+c+'" stroke-width=".85"/>'}
+  else if(k===2){u='<line x1="0" y1="-178.5" x2="0" y2="-187" stroke="'+st+'" stroke-width=".8"/><line x1="0" y1="-189" x2="0" y2="-193" stroke="'+c+'" stroke-width="1.4"/>';s+='<circle r="192" fill="none" stroke="'+st+'" stroke-width=".5" stroke-dasharray="1.4 3.2"/>'}
+  else{u='<circle cy="-186" r="3" fill="'+c+'" fill-opacity=".75" stroke="'+st+'" stroke-width=".7"/><circle cy="-186" r="1" fill="'+st+'"/>'}
+  return s+ringUnits(n,gp('edge_'+k,u))
+}
+function layerText(a,P){
+  var ln=Q[11].ln[a[11]],gr=GP('center_1');
+  return (gr?'<circle r="28" fill="#fbf7ee" fill-opacity=".95" stroke="'+P.c[1]+'" stroke-width=".8"/>':'')+'<text class="ctext" text-anchor="middle" font-family="Jua,Gowun Dodum,Malgun Gothic,sans-serif" font-size="'+(gr?15:16.5)+'" fill="'+P.c[0]+'"><tspan x="0" y="-2">'+ln[0]+'</tspan><tspan x="0" y="15">'+ln[1]+'</tspan></text>'
+}
+
+/* ---------- 그림 바탕 만들기 ---------- */
+var SLOT_ORDER=[0,5,2,3,4,6,7,10,1,11,8]; /* z 순서: 0중심 5구분선 ... */
+function layerHTML(qi,a){
+  var P=PALS[a[0]]?{c:PALS[a[0]].c}:null; if(!P)return '';
+  var acc=accent(P.c,a[9]!=null?Q[9].v[a[9]]:.6);
+  switch(qi){
+   case 0:return layerCenter(a,P);
+   case 1:return layerPetalsC(Q[1].v[a[1]],P,a);
+   case 2:return layerRing1(a[2],P);
+   case 3:return layerRing2(a[3],P);
+   case 4:return layerRing3(a[4],P);
+   case 5:return layerSep(Q[5].v[a[5]],P);
+   case 6:if(GP('outer_1'))return gOuter(a,P);return layerOuter(Q[6].v[a[6]],a[7]!=null?Math.round(Q[7].v[a[7]]*Q[6].v[a[6]]):-1,P);
+   case 7:if(a[6]!=null&&GP('outer_1'))return rot('<path d="M0,-133 C23,-140.4 13.6,-163.5 0,-174 C-13.6,-163.5 -23,-140.4 0,-133Z" fill="none" stroke="'+acc+'" stroke-width="1" stroke-dasharray="2.5 3"/><circle cy="-153" r="2.2" fill="'+acc+'"/>',a[7]*90);return a[6]!=null?layerBlank(Q[6].v[a[6]],Math.round(Q[7].v[a[7]]*Q[6].v[a[6]]),P,acc):'';
+   case 8:if(GP('sparkle_1'))return gSpark(Q[8].v[a[8]],P);return layerSpark(Q[8].v[a[8]],acc);
+   case 9:return '<circle r="47" fill="none" stroke="'+acc+'" stroke-width="2.2"/><circle r="198" fill="none" stroke="'+acc+'" stroke-width="1.3"/>';
+   case 10:return layerEdge(a[10],P,acc);
+   case 11:return layerText(a,P);
+  }
+  return ''
+}
+/* 레이어가 고르는 순서와 달라도 겹침이 예쁘도록 고정 z 순서 */
+var Z=[ 'g',0,2,3,4,6,7,10,5,1,9,11,8 ]; /* 'g' = 가이드 */
+function svgShell(idPrefix){
+  var s='<svg viewBox="0 0 410 410" xmlns="http://www.w3.org/2000/svg"><style>.gp .k{fill:none;stroke:var(--c0);stroke-width:1;stroke-linejoin:round;stroke-linecap:round}.gp .t{stroke-width:.65}.gp .w{stroke-width:1.4}.gp .fa{fill:var(--c1)}.gp .fb{fill:var(--c2)}.gp .fc{fill:var(--c3)}.gp .fd{fill:var(--c4)}</style><circle cx="205" cy="205" r="202" fill="#fbf7ee" stroke="#e6dcc8" stroke-width="1"/><circle cx="205" cy="205" r="200" fill="none" stroke="#c4a35f" stroke-width=".9"/><circle cx="205" cy="205" r="197.6" fill="none" stroke="#c4a35f" stroke-width=".4" opacity=".7"/>';
+  s+='<g transform="translate(205 205)" id="'+idPrefix+'guide" fill="none" stroke="#cfc4ae" stroke-width=".8" stroke-dasharray="2 4" opacity=".9"><circle r="44"/><circle r="72"/><circle r="108"/><circle r="130"/><circle r="176"/><circle r="194"/></g>';
+  for(var i=1;i<Z.length;i++){s+='<g class="layer" id="'+idPrefix+'L'+Z[i]+'"><g transform="translate(205 205)"></g></g>'}
+  return s+'</svg>'
+}
+function inner(el){return el.firstChild}
+function fillLayers(root,prefix,ans,animIdx,hideGuide){
+  curAns=ans;
+  for(var i=1;i<Z.length;i++){
+    var qi=Z[i],g=root.querySelector('#'+prefix+'L'+qi);
+    var done=ans[qi]!=null && (qi===0|| ans[0]!=null);
+    var html=done?layerHTML(qi,ans):'';
+    if(qi===7&&ans[7]!=null&&ans[6]==null)html='';
+    g.firstChild.innerHTML=html;
+    g.classList.remove('grow');
+    if(qi===animIdx||(qi===6&&animIdx===7&&0)){void g.offsetWidth;g.classList.add('grow')}
+  }
+  /* 6번을 답했는데 7번(바깥 꽃잎)을 아직 안 답한 경우도 대비: 7번 레이어는 6,7 모두 필요 */
+}
+/* 바깥 꽃잎(Q7)과 비움(Q8)은 서로 의존: 보기 편하게 Q7만 답했을 땐 비움 없이 */
+function outerHTML(a){var P={c:PALS[a[0]].c};return layerOuter(Q[6].v[a[6]],a[7]!=null?Math.round(Q[7].v[a[7]]*Q[6].v[a[6]]):-1,P)}
+
+var answers=new Array(12),cur=0,lock=false;
+var artEl=document.getElementById('art'),resArt=document.getElementById('resArt');
+artEl.innerHTML=svgShell('a_');
+resArt.innerHTML=svgShell('r_');
+document.getElementById('introArt').innerHTML=svgShell('i_');
+(function introDemo(){
+  var demo=[2,2,0,0,1,3,1,3,0,2,0,1],root=document.getElementById('introArt');
+  fillLayers(root,'i_',demo,-1);
+  var g=root.querySelectorAll('.layer');
+  for(var i=0;i<g.length;i++){g[i].style.opacity='.9'}
+  root.querySelector('#i_guide').style.opacity='0';
+  var ct=root.querySelector('.ctext');if(ct)ct.textContent='';
+})();
+
+function paint(animIdx){
+  /* 아직 답 안 한 바깥 꽃잎 의존 처리 */
+  var a=answers.slice();
+  fillLayers(artEl,'a_',a,animIdx);
+}
+function show(id){['intro','quiz','result'].forEach(function(s){document.getElementById(s).classList.toggle('on',s===id)})}
+
+function renderQ(){
+  var qi=cur,q=Q[qi];
+  document.getElementById('qno').textContent=(qi+1)+' / 12';
+  document.getElementById('q').textContent=q.q;
+  document.getElementById('cnt').textContent=(qi+1)+'/12';
+  document.getElementById('barfill').style.width=(qi/12*100)+'%';
+  document.getElementById('back').hidden=(qi===0);
+  var box=document.getElementById('opts');box.innerHTML='';
+  q.o.forEach(function(t,i){
+    var b=document.createElement('button');b.type='button';b.textContent=t;
+    if(answers[qi]===i)b.className='sel';
+    if(q.o.length%2===1&&i===q.o.length-1)b.className+=' span';
+    b.addEventListener('click',function(){pick(i,b)});
+    box.appendChild(b)
+  })
+}
+function pick(i,btn){
+  if(lock)return;lock=true;
+  var qi=cur;answers[qi]=i;
+  Array.prototype.forEach.call(document.querySelectorAll('#opts button'),function(x){x.classList.remove('sel')});
+  btn.classList.add('sel');
+  document.getElementById('barfill').style.width=((qi+1)/12*100)+'%';
+  paint(qi);
+  if(qi===6&&answers[7]!=null)paint(6);
+  var card=document.getElementById('card');
+  setTimeout(function(){
+    if(qi===11){finish();lock=false;return}
+    card.classList.add('out');
+    setTimeout(function(){cur=qi+1;renderQ();card.classList.remove('out');lock=false},220)
+  },qi===11?1100:620)
+}
+document.getElementById('back').addEventListener('click',function(){
+  if(lock||cur===0)return;
+  answers[cur]=undefined;answers[cur-1]=undefined;cur=cur-1;
+  paint(-1);renderQ()
+});
+document.getElementById('start').addEventListener('click',function(){
+  answers=new Array(12);cur=0;paint(-1);show('quiz');renderQ()
+});
+document.getElementById('again').addEventListener('click',function(){
+  answers=new Array(12);cur=0;lock=false;paint(-1);show('quiz');renderQ();window.scrollTo(0,0)
+});
+
+/* ---------- 결과 ---------- */
+var WEATHER=['비 오는 날을','안개 속을','바람 사이를','맑은 날을'];
+var PACE=['달려온','걸어온','돌아서 온','잠시 쉬어 온'];
+var CARRY=['용기','여유','꾸준함','호기심'];
+function resultName(a){
+  return WEATHER[a[5]]+' '+PACE[a[2]]+' '+PALS[a[0]].nm+' 꽃'
+}
+function finish(){
+  fillLayers(resArt,'r_',answers,-1);
+  resArt.querySelector('#r_guide').style.opacity='0';
+  var nm=resultName(answers);
+  document.getElementById('rname').textContent='「'+nm+'」';
+  var cw=CARRY[answers[10]];document.getElementById('rsub').textContent='내년에는 '+cw+(jong(cw)?'을':'를')+' 들고 가요';
+  var ul=document.getElementById('rlist');ul.innerHTML='';
+  Q.forEach(function(q,i){
+    var d=typeof q.d==='function'?q.d(answers[i]):q.d[answers[i]];
+    var li=document.createElement('li');
+    li.innerHTML='<b>'+(i+1)+'</b><div><span class="k">'+q.lab+' · '+q.o[answers[i]]+'</span>'+d+'</div>';
+    ul.appendChild(li)
+  });
+  var tot=1;Q.forEach(function(q){tot*=q.o.length});
+  document.getElementById('prob').textContent='같은 그림이 나올 확률 1/'+tot.toLocaleString('en-US');
+  show('result');window.scrollTo(0,0);
+  resArt.classList.remove('spin');void resArt.offsetWidth;resArt.classList.add('spin')
+}
+function jong(w){var c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&(c%28)!==0}
+/* '을/를' 정리 */
+(function(){var o=finish;})();
+
+/* ---------- PNG 저장 / 공유 ---------- */
+function makePNG(cb){
+  var a=answers;
+  var clone=resArt.firstChild.cloneNode(true);
+  var rm=clone.querySelector('.ctext');if(rm&&rm.parentNode)rm.parentNode.removeChild(rm);
+  var gd=clone.querySelector('#r_guide');if(gd)gd.parentNode.removeChild(gd);
+  Array.prototype.forEach.call(clone.querySelectorAll('.layer'),function(g){g.removeAttribute('class');g.removeAttribute('style')});
+  var url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  var img=new Image();
+  img.onload=function(){
+    var W=1080,cv=document.createElement('canvas');cv.width=cv.height=W;
+    var c=cv.getContext('2d');
+    c.fillStyle='#f7f1e6';c.fillRect(0,0,W,W);
+    var S=800,x=(W-S)/2,y=60,k=S/410,P=PALS[a[0]],ln=Q[11].ln[a[11]];
+    c.drawImage(img,x,y,S,S);
+    c.fillStyle=P.c[0];c.textAlign='center';c.textBaseline='alphabetic';
+    c.font=Math.round((GP('center_1')?15:16.5)*k)+'px Jua,"Gowun Dodum","Malgun Gothic",sans-serif';
+    c.fillText(ln[0],W/2,y+S/2-2*k);c.fillText(ln[1],W/2,y+S/2+15*k);
+    c.textBaseline='middle';
+    c.fillStyle='#3f4a3f';c.font='42px Jua,"Gowun Dodum","Malgun Gothic",sans-serif';
+    c.fillText('「'+resultName(a)+'」',W/2,935);
+    c.fillStyle='#8a7f70';c.font='26px "Gowun Dodum","Malgun Gothic",sans-serif';
+    c.fillText('올해의 내 만다라 · vivaminima',W/2,1015);
+    if(cv.toBlob)cv.toBlob(function(b){window.__lastPng={w:cv.width,h:cv.height,bytes:b.size};cb(b)},'image/png');
+  };
+  img.src=url
+}
+function fontsThen(go){
+  if(document.fonts&&document.fonts.load){
+    Promise.race([Promise.all([document.fonts.load('30px Jua'),document.fonts.load('26px "Gowun Dodum"')]),new Promise(function(r){setTimeout(r,1500)})]).then(go,go)
+  }else go()
+}
+function download(blob){
+  var u=URL.createObjectURL(blob),l=document.createElement('a');
+  l.href=u;l.download='my_mandala_2026.png';document.body.appendChild(l);l.click();
+  setTimeout(function(){document.body.removeChild(l);URL.revokeObjectURL(u)},500)
+}
+document.getElementById('save').addEventListener('click',function(){fontsThen(function(){makePNG(download)})});
+document.getElementById('share').addEventListener('click',function(){
+  fontsThen(function(){makePNG(function(blob){
+    var file;try{file=new File([blob],'my_mandala_2026.png',{type:'image/png'})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      navigator.share({files:[file],title:'올해의 내 만다라',text:resultName(answers)}).catch(function(){})
+    }else download(blob)
+  })})
+});
+window.__mandala={answers:function(){return answers}};
+})();
+</script>
+</body>
+</html>
